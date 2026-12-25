@@ -9,6 +9,7 @@ const NAV = [
   { href: "/map/", label: "マップ" },
   { href: "/stocks/", label: "銘柄" },
   { href: "/etf/", label: "米国ETF" },
+  { href: "/theme-etf/", label: "日本テーマ×米国ETF" },
   { href: "/favorites/", label: "お気に入り" },
   { href: "/about/", label: "使い方" },
 ];

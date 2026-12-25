@@ -32,6 +32,9 @@ function Etfs() {
         <h1 style={{ margin: 0 }}>米国ETF</h1>
         <PeriodChips value={period} onChange={(p) => set({ p })} />
       </div>
+      <p className="muted small" style={{ margin: "0 0 12px" }}>
+        日本のテーマに近い米国ETFは<Link className="link" href="/theme-etf/">日本テーマ×米国ETF</Link>のページで見られます。
+      </p>
       {!data ? <Loading error={error} /> : <Tables data={data} period={period} />}
     </>
   );
