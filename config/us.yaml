@@ -11,6 +11,37 @@ currency: USD
 benchmarks:
   SPY: S&P500 (SPY)
   QQQ: NASDAQ100 (QQQ)
+# 「米国ETF」ページに出すETF
+etfs:
+  # 上段: S&P500を11業種に分けたセクターETF（SPDR）。S&P500と比べる
+  sector:
+    XLK: 情報技術
+    XLC: 通信サービス
+    XLY: 一般消費財
+    XLP: 生活必需品
+    XLV: ヘルスケア
+    XLF: 金融
+    XLI: 資本財
+    XLE: エネルギー
+    XLU: 公益
+    XLB: 素材
+    XLRE: 不動産
+  # 下段: テーマ型ETF。compare に、比べるサイトの分類を sectors の階層どおりに書く
+  # （日次の値動きの相関が過去1年で0.85以上の組み合わせだけを選んでいる。2026-12-25に確認）
+  theme:
+    SMH: {name: 半導体, compare: [テクノロジー, 半導体]}
+    IGV: {name: ソフトウェア, compare: [テクノロジー, ソフトウェア]}
+    CIBR: {name: サイバーセキュリティ, compare: [テクノロジー, ソフトウェア, エンタープライズ, サイバーセキュリティ]}
+    GRID: {name: 送配電網, compare: [資本財・エネルギー, 電力, AI電力需要, 電力インフラ]}
+    NLR: {name: ウラン・原子力, compare: [資本財・エネルギー, 電力, AI電力需要, 原子力]}
+    TAN: {name: 太陽光, compare: [資本財・エネルギー, 電力, AI電力需要, 太陽光]}
+    ITA: {name: 航空宇宙・防衛, compare: [資本財・エネルギー, 航空宇宙・防衛]}
+    JETS: {name: 航空会社, compare: [資本財・エネルギー, 航空宇宙・防衛, 民間航空, 航空会社]}
+    OIH: {name: 石油サービス, compare: [資本財・エネルギー, エネルギー, 石油・ガス, 石油サービス]}
+    IHI: {name: 医療機器, compare: [ヘルスケア, 医療機器・サービス, 医療機器, 医療機器]}
+    KRE: {name: 地方銀行, compare: [金融, 銀行・証券, 銀行, 地方銀行]}
+    KIE: {name: 保険, compare: [金融, 保険]}
+    ITB: {name: 住宅建設, compare: [消費, 一般消費財, 生活, 住宅建設]}
 # 表示名の上書き（S&P500一覧の正式名が長いもの）
 names:
   GOOGL: Alphabet

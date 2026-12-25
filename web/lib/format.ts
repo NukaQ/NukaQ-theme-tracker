@@ -5,6 +5,11 @@ export function fmtPct(v: number | null | undefined, digits = 1): string {
   return `${v > 0 ? "+" : ""}${v.toFixed(digits)}%`;
 }
 
+/** 騰落率どうしの差（ポイント）。 */
+export function fmtDiff(v: number | null | undefined, digits = 1): string {
+  return fmtPct(v, digits).replace("%", "pt");
+}
+
 export function fmtNum(v: number | null | undefined, digits = 2): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   return v.toLocaleString("ja-JP", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
