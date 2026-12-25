@@ -8,7 +8,7 @@ import { fmtCap, fmtPct, heat } from "@/lib/format";
 import { useViewParams, withView } from "@/lib/params";
 import { stockHref } from "@/lib/links";
 import { squarify } from "@/lib/treemap";
-import { LEVELS, MARKETS, type Group, type MarketData, type Period } from "@/lib/types";
+import { VIEW_LEVELS, MARKETS, type Group, type MarketData, type Period } from "@/lib/types";
 
 type SizeMode = "cap" | "equal";
 const HEADER = 20;
@@ -30,7 +30,7 @@ function MapView() {
     <>
       <div className="toolbar">
         <Chips label="市場" className="market" value={market} options={MARKETS} onChange={(m) => set({ m })} />
-        <Chips label="階層" value={level} options={LEVELS} onChange={(lv) => set({ lv })} />
+        <Chips label="階層" value={level} options={VIEW_LEVELS} onChange={(lv) => set({ lv })} />
         <PeriodChips value={period} onChange={(p) => set({ p })} />
         <Chips label="大きさ" value={size} onChange={(s) => set({ size: s })}
           options={[{ id: "cap", label: "時価総額" }, { id: "equal", label: "均等" }]} />

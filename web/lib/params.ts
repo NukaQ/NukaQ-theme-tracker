@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
-import { LEVELS, PERIODS, type Level, type Market, type Period } from "./types";
+import { PERIODS, VIEW_LEVELS, type Level, type Market, type Period } from "./types";
 
 const MARKET_KEY = "tt:market";
 
@@ -20,7 +20,7 @@ export function useViewParams(defaults: { period?: Period; level?: Level } = {})
   const pParam = sp.get("p") as Period | null;
   const period: Period = pParam && PERIODS.includes(pParam) ? pParam : defaults.period ?? "1D";
   const lvParam = sp.get("lv") as Level | null;
-  const level: Level = lvParam && LEVELS.some((l) => l.id === lvParam) ? lvParam : defaults.level ?? "theme";
+  const level: Level = lvParam && VIEW_LEVELS.some((l) => l.id === lvParam) ? lvParam : defaults.level ?? "theme";
 
   // URLに市場がないときは、前回選んだ市場に切り替える
   useEffect(() => {

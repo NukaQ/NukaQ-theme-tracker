@@ -67,6 +67,8 @@ export const LEVELS: { id: Level; label: string }[] = [
   { id: "bigTheme", label: "大テーマ" },
   { id: "theme", label: "テーマ" },
 ];
+// 切り替えボタンに出す階層。大テーマはサブセクターと中身が重なりやすいので、詳細ページの内訳だけで見せる
+export const VIEW_LEVELS = LEVELS.filter((l) => l.id !== "bigTheme");
 export const MARKETS: { id: Market; label: string }[] = [
   { id: "us", label: "米国株" },
   { id: "jp", label: "日本株" },
