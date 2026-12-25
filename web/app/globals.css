@@ -184,7 +184,6 @@ td.heat.strong { font-weight: 700; }
 .te-narrow { display: none; }
 .members { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .member { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--panel-2); }
-.member.added { background: none; border: 1px dashed var(--muted); }
 .member.hit { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
 .stock-hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
 .stock-hit { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }

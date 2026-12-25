@@ -37,6 +37,7 @@ web/ (Next.js)            JSONを読んで表示する静的サイト → GitHub
 ```bash
 pip install -r requirements.txt
 python scripts/update_data.py          # 実データ（--sample でネット不要のサンプルデータ）
+python scripts/theme_etf.py            # 「日本テーマ×米国ETF」ページのデータ
 cd web && npm install && npm run dev   # http://localhost:3000
 ```
 
@@ -96,22 +97,10 @@ YAML では `ON` や `YES` などが真偽値と解釈されるので、そう�
 `config/us.yaml` の `etfs` を編集します。`theme` のETFには、比べるサイトの分類を `compare` に階層どおり書きます。
 値動きが似ていない組み合わせだと差に意味がなくなるため、いまは日次騰落率の相関が過去1年で0.85以上のものだけを載せています。
 
-## Yggdrasill 連携（日本テーマ×米国ETF）
+## 日本テーマ×米国ETF
 
-自動売買ソフト Yggdrasill が読むJSONを、サイトと一緒に公開します。`scripts/yggdrasill.py` が更新のたびに作ります。
-
-| 公開先 | 内容 |
-|---|---|
-| `yggdrasill/v1/jp_themes.json` | 日本のテーマ・銘柄・買い候補・当てる米国ETF |
-| `yggdrasill/v1/membership_history.json` | テーマと銘柄の出入り、ETFの変更の記録（足すだけ。期間は from 以上 to 未満） |
-
-- **米国ETFや状態を変える**: `config/yggdrasill/themes.yaml`
-- **買い候補だけの銘柄を足す・外す**: `config/yggdrasill/candidates.csv`（指数・ランキングには混ざらない。1銘柄2テーマまで）
-- **`jp.yaml` でテーマの名前や階層を変えたとき**: `themes.yaml` の `site` も新しいIDに直す（`id` は変えない）
-- 版の日付（`map_version`・`candidates_version`）は、中身が変わった日に自動で上がります
-- 前回の内容と履歴は `data/yggdrasill/` にあり、変わったときだけ GitHub Actions がコミットします。手で編集しないでください
-- 確かめ（IDの重複、指数の銘柄が変わっていないか、履歴の過去の行が変わっていないかなど）で外れると、前の版を公開したまま、実行結果が失敗になります
-- 買い候補を一度に1割以上減らすと、間違いとみなして止まります。意図した変更なら `data/yggdrasill/jp_themes.json` を消してコミットすると、次の更新で作り直します（履歴は消さない）
+テーマに当てる米国ETFと状態は `config/jp_theme_etf.yaml` で変えます。
+`jp.yaml` でテーマの名前や階層を変えたときは、このファイルの `site` も新しいIDに直してください（`id` は変えない）。
 
 ## 計算方法
 

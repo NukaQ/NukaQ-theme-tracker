@@ -34,13 +34,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      yggdrasill: ${{ steps.yggdrasill.outputs.ok == 'true' && steps.save_yggdrasill.outcome != 'failure' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.ref_name }}  # 順番待ちの間に保存された履歴も読めるよう、起動時ではなく最新の内容を使う
 
       - uses: actions/setup-python@v5
         with:
@@ -51,27 +48,7 @@ jobs:
         run: |
           pip install -r requirements.txt
           python scripts/update_data.py
-
-      # 確かめで外れたときは前の版を公開し、最後の yggdrasill ジョブを失敗にして知らせる
-      - name: Yggdrasill用のJSONを作る
-        id: yggdrasill
-        run: python scripts/yggdrasill.py
-
-      - name: Yggdrasill用の履歴をリポジトリに保存
-        id: save_yggdrasill
-        if: ${{ github.ref == 'refs/heads/main' }}
-        continue-on-error: true
-        run: |
-          git add data/yggdrasill
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Yggdrasill用のテーマ一覧と履歴を更新"
-          for i in 1 2 3; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
-            sleep 5
-          done
-          exit 1
+          python scripts/theme_etf.py
 
       # 管理者がサイトのボタンで指定した1銘柄だけを、Claude Code（有料プラン）で解析する。
       # 銘柄名は環境変数で渡し、スクリプト側で銘柄一覧にあるかを確かめる。
@@ -131,13 +108,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
-  # サイトは公開したうえで、Yggdrasill用のJSONに問題があったことを実行結果で知らせる
-  yggdrasill:
-    needs: [build, deploy]
-    if: ${{ needs.build.outputs.yggdrasill != 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "::error::Yggdrasill用のJSONは前の版のままか、履歴を保存できていません。build の「Yggdrasill用のJSONを作る」と「保存」のログを確認してください"
-          exit 1

@@ -173,12 +173,10 @@ export interface AnalysisSummary {
 export type EtfStatus = "ok" | "check" | "none";
 
 export interface ThemeEtf {
-  id: string;
-  groupId: string | null; // サイトの分類のID（テーマ詳細へのリンク用）
+  id: string; // サイトの分類のID
   name: string;
   path: string[];
-  tickers: string[]; // 指数・ランキングに入る銘柄
-  added: string[]; // 買い候補だけの銘柄（指数には入らない）
+  tickers: string[];
   etf: string | null;
   etfName: string | null;
   status: EtfStatus;
@@ -188,8 +186,7 @@ export interface ThemeEtf {
 }
 
 export interface ThemeEtfData {
-  jpAsOf: string;
-  usAsOf: string | null;
+  usAsOf: string;
   spy: number | null;
   sample: boolean;
   themes: ThemeEtf[];
