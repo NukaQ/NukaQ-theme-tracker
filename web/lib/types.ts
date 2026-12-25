@@ -43,6 +43,14 @@ export interface Benchmark {
   series: (number | null)[];
 }
 
+export interface Etf {
+  symbol: string;
+  name: string;
+  kind: "sector" | "theme";
+  groupId: string | null; // 比べるサイトの分類（テーマ型ETFだけ）
+  returns: Returns;
+}
+
 export interface MarketData {
   market: Market;
   name: string;
@@ -53,6 +61,7 @@ export interface MarketData {
   periods: Period[];
   dates: string[];
   benchmarks: Benchmark[];
+  etfs: Etf[];
   groups: Group[];
   stocks: Record<string, Stock>;
 }
