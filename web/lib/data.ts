@@ -1,10 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Market, MarketData } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const cache = new Map<Market, Promise<MarketData>>();
+
+// サイトを開いたままデータが更新されたとき、表示中のページに読み直してもらうための番号
+let version = 0;
+const listeners = new Set<() => void>();
+const subscribe = (f: () => void) => {
+  listeners.add(f);
+  return () => {
+    listeners.delete(f);
+  };
+};
+const useVersion = () => useSyncExternalStore(subscribe, () => version, () => 0);
+
+/** 公開中のデータの更新日時を、読み込み済みの内容を使わずに確かめる。 */
+export async function fetchUpdatedAt(): Promise<string> {
+  const r = await fetch(`${BASE}/data/jp.json`, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`データを読み込めませんでした (${r.status})`);
+  return ((await r.json()) as MarketData).updatedAt;
+}
+
+/** 読み込み済みのデータを捨てて、表示中のページに読み直してもらう。 */
+export function refreshData() {
+  cache.clear();
+  jsonCache.clear();
+  version++;
+  listeners.forEach((f) => f());
+}
 
 function load(market: Market): Promise<MarketData> {
   let p = cache.get(market);
@@ -23,10 +49,14 @@ function load(market: Market): Promise<MarketData> {
 export function useMarketData(market: Market) {
   const [data, setData] = useState<MarketData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const version = useVersion();
+
+  useEffect(() => {
+    setData(null);
+  }, [market]);
 
   useEffect(() => {
     let alive = true;
-    setData(null);
     setError(null);
     load(market)
       .then((d) => alive && setData(d))
@@ -34,7 +64,7 @@ export function useMarketData(market: Market) {
     return () => {
       alive = false;
     };
-  }, [market]);
+  }, [market, version]);
 
   return { data, error };
 }
@@ -62,6 +92,7 @@ export function useJson<T>(path: string | null) {
   const [state, setState] = useState<{ path: string | null; data: T | null; error: string | null; done: boolean }>({
     path: null, data: null, error: null, done: false,
   });
+  const version = useVersion();
   useEffect(() => {
     if (!path) return;
     let alive = true;
@@ -71,7 +102,7 @@ export function useJson<T>(path: string | null) {
     return () => {
       alive = false;
     };
-  }, [path]);
+  }, [path, version]);
   if (state.path === path) return state;
   // 同じファイルの読み直し（?v= 付き）の間は、前の内容を表示したままにする
   const same = state.path && path && state.path.split("?")[0] === path.split("?")[0];

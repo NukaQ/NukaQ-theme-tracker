@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import AutoUpdate from "@/components/AutoUpdate";
 import Header from "@/components/Header";
 import "./globals.css";
 
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Header />
-        <main className="main">{children}</main>
+        <main className="main">
+          <AutoUpdate />
+          {children}
+        </main>
         <footer className="footer">
           掲載情報は投資判断の参考情報であり、特定銘柄の売買を推奨するものではありません。
           株価データは Yahoo Finance から取得しており、遅延や誤りを含む場合があります。

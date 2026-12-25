@@ -8,6 +8,7 @@ import type { Market } from "./types";
 
 const TOKEN_KEY = "tt:admin:github-token";
 const RUNS_KEY = "tt:admin:runs";
+const UPDATE_KEY = "tt:admin:update-started";
 export const REPO = process.env.NEXT_PUBLIC_GITHUB_REPO || "NukaQ/NukaQ-theme-tracker";
 export const WORKFLOW = "update-and-deploy.yml";
 const API = "https://api.github.com";
@@ -64,6 +65,32 @@ export async function startAnalysis(token: string, market: Market, ticker: strin
     method: "POST",
     body: JSON.stringify({ ref: "main", inputs: { market, ticker } }),
   });
+}
+
+/** 株価の更新だけを GitHub Actions で開始する。 */
+export async function startUpdate(token: string) {
+  await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, token, {
+    method: "POST",
+    body: JSON.stringify({ ref: "main" }),
+  });
+  try {
+    localStorage.setItem(UPDATE_KEY, String(Date.now()));
+  } catch {}
+}
+
+/** このブラウザが最後に株価の更新を開始した時刻（二重起動を防ぐため）。 */
+export function lastUpdateStart(): number {
+  try {
+    return Number(localStorage.getItem(UPDATE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** 最近の実行（自動更新・AI解析のすべて。新しい順）。 */
+export async function listRuns(token: string): Promise<RunInfo[]> {
+  const data = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=20`, token, { cache: "no-store" });
+  return data.workflow_runs ?? [];
 }
 
 /** 開始した実行を探す（開始直後は一覧に出るまで少しかかる）。 */
