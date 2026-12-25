@@ -17,7 +17,6 @@ export default function Page() {
       <h1 style={{ marginBottom: 4 }}>日本テーマ×米国ETF</h1>
       <p className="muted small" style={{ margin: "0 0 12px" }}>
         日本のテーマごとに、値動きの近い米国ETFを1本（または「なし」）当てた表です。
-        ETFそのものの成績は<Link className="link" href="/etf/">米国ETF</Link>のページで見られます。
       </p>
       {data ? <Table data={data} /> : <Loading error={error ?? (done ? "データがまだありません" : null)} />}
     </>

@@ -309,30 +309,6 @@ def group_index(close: pd.DataFrame, tickers: list[str]) -> pd.Series:
     return 100 * (1 + daily).cumprod()
 
 
-def etf_symbols(cfg: dict) -> list[str]:
-    return [sym for etfs in (cfg.get("etfs") or {}).values() for sym in etfs]
-
-
-def compute_etfs(cfg: dict, close: pd.DataFrame, group_ids: set[str]) -> list[dict]:
-    """「米国ETF」ページ用のETFの騰落率と、比べるサイトの分類のID。"""
-    out = []
-    for kind, etfs in (cfg.get("etfs") or {}).items():
-        for sym, spec in etfs.items():
-            spec = spec if isinstance(spec, dict) else {"name": spec}
-            group = slug(*spec["compare"]) if spec.get("compare") else None
-            if group and group not in group_ids:  # 分類の名前を変えたときなど。更新は止めずに比較だけ外す
-                print(f"  ! {sym} と比べる分類がありません: {' > '.join(spec['compare'])}", file=sys.stderr)
-                group = None
-            out.append({
-                "symbol": sym,
-                "name": spec["name"],
-                "kind": kind,
-                "groupId": group,
-                "returns": period_returns(close[sym]),
-            })
-    return out
-
-
 def compute_theme_etfs(close: pd.DataFrame, bench: str) -> dict:
     """日本のテーマに当てた米国ETFの前日比（「日本テーマ×米国ETF」ページの「前夜の強さ」用）。
 
@@ -404,7 +380,6 @@ def compute(cfg: dict, close: pd.DataFrame, volume: pd.DataFrame, caps: dict) ->
         "periods": list(PERIODS.keys()),
         "dates": [str(d.date()) for d in dates],
         "benchmarks": benchmarks,
-        "etfs": compute_etfs(cfg, close, set(indexes)),
         "groups": groups,
         "stocks": stocks,
     }
@@ -540,8 +515,7 @@ def write_stock_files(market: str, close: pd.DataFrame, volume: pd.DataFrame, da
 def run(market: str, sample: bool) -> None:
     cfg = load_config(market)
     groups, names, universe = all_names(cfg)
-    tickers = unique(list(names.keys()) + list(cfg["benchmarks"].keys()) + etf_symbols(cfg)
-                     + (theme_etf.symbols() if market == "us" else []))
+    tickers = unique(list(names.keys()) + list(cfg["benchmarks"].keys()) + (theme_etf.symbols() if market == "us" else []))
     themed = {t for g in groups for t in g["tickers"]}
     print(f"[{market}] {len(names)} 銘柄（指数 {len(universe)}・テーマに所属 {len(themed)}）"
           f" / {sum(g['level'] == 'theme' for g in groups)} テーマ")
