@@ -167,3 +167,31 @@ export interface AnalysisSummary {
   analyzedAt: string;
   nextEarnings: string | null;
 }
+
+// ---- 日本テーマ×米国ETF（web/public/data/jp_etf.json）
+
+export type EtfStatus = "ok" | "check" | "none";
+
+export interface ThemeEtf {
+  id: string;
+  groupId: string | null; // サイトの分類のID（テーマ詳細へのリンク用）
+  name: string;
+  path: string[];
+  tickers: string[]; // 指数・ランキングに入る銘柄
+  added: string[]; // 買い候補だけの銘柄（指数には入らない）
+  etf: string | null;
+  etfName: string | null;
+  status: EtfStatus;
+  note: string | null;
+  corr: number | null;
+  strength: number | null; // ETFの前日比 − SPYの前日比
+}
+
+export interface ThemeEtfData {
+  jpAsOf: string;
+  usAsOf: string | null;
+  spy: number | null;
+  sample: boolean;
+  themes: ThemeEtf[];
+  names: Record<string, string>;
+}

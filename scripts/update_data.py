@@ -24,6 +24,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+import yggdrasill
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 OUT_DIR = ROOT / "web" / "public" / "data"
@@ -331,6 +333,24 @@ def compute_etfs(cfg: dict, close: pd.DataFrame, group_ids: set[str]) -> list[di
     return out
 
 
+def compute_theme_etfs(close: pd.DataFrame, bench: str) -> dict:
+    """日本のテーマに当てた米国ETFの前日比（「日本テーマ×米国ETF」ページの「前夜の強さ」用）。
+
+    S&P500 と同じ日の値動きだけを比べる。その日の株価がないETFは null にする。
+    """
+    day = close[bench].last_valid_index()
+
+    def one_day(sym):
+        s = close[sym].dropna()
+        return pct(s.iloc[-1], s.iloc[-2]) if len(s) > 1 and s.index[-1] == day else None
+
+    returns = {sym: one_day(sym) for sym in yggdrasill.theme_etfs()}
+    missing = [sym for sym, r in returns.items() if r is None]
+    if missing:
+        print(f"  ! 前日比が出せなかったETF: {', '.join(missing)}", file=sys.stderr)
+    return {"asOf": str(day.date()), "bench": one_day(bench), "returns": returns}
+
+
 def compute(cfg: dict, close: pd.DataFrame, volume: pd.DataFrame, caps: dict) -> dict:
     groups, names, universe = all_names(cfg)
     bench_syms = list(cfg["benchmarks"].keys())
@@ -520,7 +540,8 @@ def write_stock_files(market: str, close: pd.DataFrame, volume: pd.DataFrame, da
 def run(market: str, sample: bool) -> None:
     cfg = load_config(market)
     groups, names, universe = all_names(cfg)
-    tickers = unique(list(names.keys()) + list(cfg["benchmarks"].keys()) + etf_symbols(cfg))
+    tickers = unique(list(names.keys()) + list(cfg["benchmarks"].keys()) + etf_symbols(cfg)
+                     + (yggdrasill.theme_etfs() if market == "us" else []))
     themed = {t for g in groups for t in g["tickers"]}
     print(f"[{market}] {len(names)} 銘柄（指数 {len(universe)}・テーマに所属 {len(themed)}）"
           f" / {sum(g['level'] == 'theme' for g in groups)} テーマ")
@@ -536,6 +557,8 @@ def run(market: str, sample: bool) -> None:
     volume = volume.reindex(close.index)
 
     data = compute(cfg, close, volume, caps)
+    if market == "us":
+        data["jpThemeEtfs"] = compute_theme_etfs(close, next(iter(cfg["benchmarks"])))
     if sample:
         data["sample"] = True
     write_stock_files(market, close, volume, data)

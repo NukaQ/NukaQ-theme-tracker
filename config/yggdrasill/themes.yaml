@@ -1,0 +1,300 @@
+# 日本のテーマごとの「固定ID」と「当てる米国ETF」（Yggdrasill 連携と「日本テーマ×米国ETF」ページで使う）
+#
+# themes:
+#   id      Yggdrasill に渡す固定ID。一度決めたら変えない・消さない
+#   site    サイトの今の分類ID（jp.yaml の「セクター--サブセクター--大テーマ--テーマ」。空白・/・「・」は - になる）
+#           jp.yaml でテーマの名前や階層を変えたら、ここだけを新しいIDに直す
+#   etf     米国ETF（Yahoo の記号）。対応なしは null
+#   status  ok = 対応あり / check = 要確認（ETFは仮） / none = 対応なし
+#   note    迷った理由など（人が読む）
+#   corr    過去の連動。2021〜2026年の、ETFの前夜の強さとテーマの寄り付きの窓の相関（画面だけ）
+# テーマを増やすとき: 1行足す（最初は status: check）
+# テーマをやめる・分ける・まとめるとき: 行は消さず、site を null にして
+#   replaced_by: [新しいID, ...] を足す（引き継ぎ先がなければ書かない）
+etf_names:
+  SMH: VanEck 半導体
+  SOXX: iShares 半導体
+  PAVE: Global X 米国インフラ
+  IGV: iShares ソフトウェア
+  CIBR: First Trust サイバーセキュリティ
+  IYZ: iShares 通信
+  FDN: First Trust インターネット
+  BOTZ: Global X ロボット・AI
+  XLI: 資本財
+  XLK: テクノロジー
+  ITA: iShares 航空宇宙・防衛
+  XLU: 公益
+  ITB: iShares 住宅建設
+  XLRE: 不動産
+  XLE: エネルギー
+  IYT: iShares 運輸
+  KBE: SPDR 銀行
+  KRE: SPDR 地方銀行
+  IAI: iShares 証券
+  XLF: 金融
+  KIE: SPDR 保険
+  XLY: 一般消費財
+  PEJ: Invesco レジャー
+  ESPO: VanEck ゲーム
+  XRT: SPDR 小売
+  XLP: 生活必需品
+  PPH: VanEck 医薬品
+  IHI: iShares 医療機器
+  XLB: 素材
+  SLX: VanEck 鉄鋼
+  COPX: Global X 銅鉱山
+  XOP: SPDR 石油・ガス開発
+themes:
+  - id: "jp:テクノロジー--半導体--半導体サプライチェーン--半導体製造装置"
+    site: "テクノロジー--半導体--半導体サプライチェーン--半導体製造装置"
+    etf: SMH
+    status: ok
+    corr: 0.74
+  - id: "jp:テクノロジー--半導体--半導体サプライチェーン--半導体材料-基板"
+    site: "テクノロジー--半導体--半導体サプライチェーン--半導体材料-基板"
+    etf: SMH
+    status: ok
+    corr: 0.62
+  - id: "jp:テクノロジー--半導体--半導体サプライチェーン--半導体デバイス"
+    site: "テクノロジー--半導体--半導体サプライチェーン--半導体デバイス"
+    etf: SOXX
+    status: ok
+    corr: 0.68
+  - id: "jp:テクノロジー--半導体--電子部品--電子部品"
+    site: "テクノロジー--半導体--電子部品--電子部品"
+    etf: SOXX
+    status: ok
+    corr: 0.56
+  - id: "jp:テクノロジー--AI-通信--AIインフラ--光ファイバー-電線"
+    site: "テクノロジー--AI-通信--AIインフラ--光ファイバー-電線"
+    etf: PAVE
+    status: check
+    note: 光（データセンター）と送電の2面。PAVE（インフラ）で代用
+    corr: 0.15
+  - id: "jp:テクノロジー--AI-通信--AIインフラ--ITサービス-コンサル"
+    site: "テクノロジー--AI-通信--AIインフラ--ITサービス-コンサル"
+    etf: IGV
+    status: ok
+    corr: 0.5
+  - id: "jp:テクノロジー--AI-通信--AIインフラ--サイバーセキュリティ"
+    site: "テクノロジー--AI-通信--AIインフラ--サイバーセキュリティ"
+    etf: CIBR
+    status: ok
+    corr: 0.22
+  - id: "jp:テクノロジー--AI-通信--通信-ネット--通信キャリア"
+    site: "テクノロジー--AI-通信--通信-ネット--通信キャリア"
+    etf: IYZ
+    status: check
+    note: 日本の通信は内需
+    corr: 0.04
+  - id: "jp:テクノロジー--AI-通信--通信-ネット--ネットサービス"
+    site: "テクノロジー--AI-通信--通信-ネット--ネットサービス"
+    etf: FDN
+    status: ok
+    corr: 0.49
+  - id: "jp:テクノロジー--電機-精密--エレクトロニクス--FA-ロボット"
+    site: "テクノロジー--電機-精密--エレクトロニクス--FA-ロボット"
+    etf: BOTZ
+    status: check
+    note: BOTZは2016年から
+    corr: 0.36
+  - id: "jp:テクノロジー--電機-精密--エレクトロニクス--総合電機"
+    site: "テクノロジー--電機-精密--エレクトロニクス--総合電機"
+    etf: XLI
+    status: check
+    note: 事業が広い
+    corr: -0.02
+  - id: "jp:テクノロジー--電機-精密--エレクトロニクス--精密-光学"
+    site: "テクノロジー--電機-精密--エレクトロニクス--精密-光学"
+    etf: XLK
+    status: check
+    note: カメラ・医療・計測が混在
+    corr: 0.18
+  - id: "jp:資本財--重工業-インフラ--安全保障-エネルギー--防衛"
+    site: "資本財--重工業-インフラ--安全保障-エネルギー--防衛"
+    etf: ITA
+    status: ok
+    corr: 0.26
+  - id: "jp:資本財--重工業-インフラ--安全保障-エネルギー--電力"
+    site: "資本財--重工業-インフラ--安全保障-エネルギー--電力"
+    etf: XLU
+    status: ok
+    corr: 0.38
+  - id: "jp:資本財--重工業-インフラ--安全保障-エネルギー--電力設備"
+    site: "資本財--重工業-インフラ--安全保障-エネルギー--電力設備"
+    etf: PAVE
+    status: ok
+    corr: 0.18
+  - id: "jp:資本財--重工業-インフラ--安全保障-エネルギー--ガス"
+    site: "資本財--重工業-インフラ--安全保障-エネルギー--ガス"
+    etf: XLU
+    status: ok
+    corr: 0.44
+  - id: "jp:資本財--重工業-インフラ--建設-不動産--ゼネコン-エンジニアリング"
+    site: "資本財--重工業-インフラ--建設-不動産--ゼネコン-エンジニアリング"
+    etf: PAVE
+    status: check
+    note: 米国にゼネコンのETFがない。PAVEで代用
+    corr: 0.22
+  - id: "jp:資本財--重工業-インフラ--建設-不動産--住宅"
+    site: "資本財--重工業-インフラ--建設-不動産--住宅"
+    etf: ITB
+    status: ok
+    corr: 0.21
+  - id: "jp:資本財--重工業-インフラ--建設-不動産--不動産"
+    site: "資本財--重工業-インフラ--建設-不動産--不動産"
+    etf: XLRE
+    status: check
+    note: 日本はデベロッパー、米国はREIT
+    corr: 0.24
+  - id: "jp:資本財--機械--機械--建機-農機"
+    site: "資本財--機械--機械--建機-農機"
+    etf: XLI
+    status: ok
+    corr: 0.15
+  - id: "jp:資本財--機械--機械--工作機械-産業機械"
+    site: "資本財--機械--機械--工作機械-産業機械"
+    etf: XLI
+    status: ok
+    corr: 0.1
+  - id: "jp:資本財--機械--機械--ベアリング-部品"
+    site: "資本財--機械--機械--ベアリング-部品"
+    etf: XLI
+    status: check
+    note: 部品だけのETFがない
+    corr: 0.09
+  - id: "jp:資本財--商社-運輸--商社--総合商社"
+    site: "資本財--商社-運輸--商社--総合商社"
+    etf: XLE
+    status: check
+    note: 資源の比重でXLE。金属も入る
+    corr: 0.21
+  - id: "jp:資本財--商社-運輸--運輸--海運"
+    site: "資本財--商社-運輸--運輸--海運"
+    etf: null
+    status: none
+    note: 米国に海運のETFがない（日本の海運は運賃市況で動く）
+  - id: "jp:資本財--商社-運輸--運輸--鉄道"
+    site: "資本財--商社-運輸--運輸--鉄道"
+    etf: IYT
+    status: ok
+    corr: 0.13
+  - id: "jp:資本財--商社-運輸--運輸--物流"
+    site: "資本財--商社-運輸--運輸--物流"
+    etf: IYT
+    status: ok
+    corr: 0.06
+  - id: "jp:金融--銀行-証券--金利上昇メリット--メガバンク"
+    site: "金融--銀行-証券--金利上昇メリット--メガバンク"
+    etf: KBE
+    status: ok
+    corr: 0.25
+  - id: "jp:金融--銀行-証券--金利上昇メリット--地方銀行"
+    site: "金融--銀行-証券--金利上昇メリット--地方銀行"
+    etf: KRE
+    status: ok
+    corr: 0.33
+  - id: "jp:金融--銀行-証券--資本市場--証券-取引所"
+    site: "金融--銀行-証券--資本市場--証券-取引所"
+    etf: IAI
+    status: ok
+    corr: 0.21
+  - id: "jp:金融--銀行-証券--資本市場--リース-ノンバンク"
+    site: "金融--銀行-証券--資本市場--リース-ノンバンク"
+    etf: XLF
+    status: check
+    note: 近いETFがない
+    corr: 0.26
+  - id: "jp:金融--保険--保険--損害保険"
+    site: "金融--保険--保険--損害保険"
+    etf: KIE
+    status: ok
+    corr: 0.24
+  - id: "jp:金融--保険--保険--生命保険"
+    site: "金融--保険--保険--生命保険"
+    etf: KIE
+    status: ok
+    corr: 0.24
+  - id: "jp:消費--一般消費財--自動車--完成車"
+    site: "消費--一般消費財--自動車--完成車"
+    etf: XLY
+    status: ok
+    corr: 0.16
+  - id: "jp:消費--一般消費財--自動車--自動車部品-タイヤ"
+    site: "消費--一般消費財--自動車--自動車部品-タイヤ"
+    etf: XLY
+    status: ok
+    corr: 0.15
+  - id: "jp:消費--一般消費財--インバウンド--旅行-百貨店"
+    site: "消費--一般消費財--インバウンド--旅行-百貨店"
+    etf: PEJ
+    status: check
+    note: 日本はインバウンドが主
+    corr: 0.27
+  - id: "jp:消費--一般消費財--エンタメ--ゲーム-コンテンツ"
+    site: "消費--一般消費財--エンタメ--ゲーム-コンテンツ"
+    etf: ESPO
+    status: check
+    note: ESPOは2018年から
+    corr: 0.27
+  - id: "jp:消費--一般消費財--小売--小売"
+    site: "消費--一般消費財--小売--小売"
+    etf: XRT
+    status: ok
+    corr: 0.14
+  - id: "jp:消費--生活必需品--食品-日用品--食品"
+    site: "消費--生活必需品--食品-日用品--食品"
+    etf: XLP
+    status: ok
+    corr: 0.56
+  - id: "jp:消費--生活必需品--食品-日用品--飲料-たばこ"
+    site: "消費--生活必需品--食品-日用品--飲料-たばこ"
+    etf: XLP
+    status: ok
+    corr: 0.54
+  - id: "jp:消費--生活必需品--食品-日用品--化粧品-日用品"
+    site: "消費--生活必需品--食品-日用品--化粧品-日用品"
+    etf: XLP
+    status: ok
+    corr: 0.3
+  - id: "jp:ヘルスケア--ヘルスケア--ヘルスケア--医薬品"
+    site: "ヘルスケア--ヘルスケア--ヘルスケア--医薬品"
+    etf: PPH
+    status: ok
+    corr: 0.52
+  - id: "jp:ヘルスケア--ヘルスケア--ヘルスケア--医療機器"
+    site: "ヘルスケア--ヘルスケア--ヘルスケア--医療機器"
+    etf: IHI
+    status: ok
+    corr: 0.25
+  - id: "jp:素材-エネルギー--素材--素材--化学"
+    site: "素材-エネルギー--素材--素材--化学"
+    etf: XLB
+    status: ok
+    corr: 0.3
+  - id: "jp:素材-エネルギー--素材--素材--繊維-紙"
+    site: "素材-エネルギー--素材--素材--繊維-紙"
+    etf: XLB
+    status: check
+    note: 弱い代用
+    corr: 0.31
+  - id: "jp:素材-エネルギー--素材--素材--鉄鋼"
+    site: "素材-エネルギー--素材--素材--鉄鋼"
+    etf: SLX
+    status: ok
+    corr: 0.4
+  - id: "jp:素材-エネルギー--素材--素材--非鉄金属"
+    site: "素材-エネルギー--素材--素材--非鉄金属"
+    etf: COPX
+    status: ok
+    corr: 0.53
+  - id: "jp:素材-エネルギー--素材--素材--ガラス-セラミック"
+    site: "素材-エネルギー--素材--素材--ガラス-セラミック"
+    etf: null
+    status: none
+    note: 米国に近いETFがない
+  - id: "jp:素材-エネルギー--エネルギー--エネルギー--石油-資源"
+    site: "素材-エネルギー--エネルギー--エネルギー--石油-資源"
+    etf: XOP
+    status: ok
+    corr: 0.63

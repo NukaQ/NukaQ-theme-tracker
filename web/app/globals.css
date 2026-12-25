@@ -166,6 +166,37 @@ td.heat.strong { font-weight: 700; }
 /* ---- 米国ETF ---- */
 .etf-group { display: block; font-size: 12px; color: var(--muted); padding: 2px 0; }
 
+/* ---- 日本テーマ×米国ETF ---- */
+.link { color: var(--accent); }
+.etf-status { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.etf-status.ok { color: var(--green); }
+.etf-status.check { color: var(--warn); }
+.etf-status.none { color: var(--muted); }
+.te-search { flex: 0 1 280px; }
+.te-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 12px; }
+.te-table td { vertical-align: top; }
+.te-toggle { display: flex; gap: 8px; align-items: flex-start; border: none; background: none; padding: 2px 0; min-height: 36px; text-align: left; }
+.te-sub { display: block; font-size: 11px; }
+.te-bar { height: 4px; min-width: 60px; margin-top: 4px; background: var(--panel-2); border-radius: 2px; overflow: hidden; }
+.te-bar > div { height: 100%; }
+.te-detail td { padding: 4px 10px 12px 30px; }
+.te-detail p { margin: 0 0 6px; }
+.te-narrow { display: none; }
+.members { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.member { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--panel-2); }
+.member.added { background: none; border: 1px dashed var(--muted); }
+.member.hit { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+.stock-hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+.stock-hit { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.related-etfs { list-style: none; padding: 0 !important; }
+.related-etfs li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 3px 0; }
+@media (max-width: 700px) {
+  .te-wide { display: none; }
+  .te-narrow { display: block; }
+  .te-search { flex: 1 1 100%; }
+  .te-detail td { padding-left: 10px; }
+}
+
 /* ---- テーマ詳細 ---- */
 .crumbs { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .crumbs a { color: var(--muted); }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import AnalyzeButton from "@/components/AnalyzeButton";
+import { RelatedThemeEtfs } from "@/components/ThemeEtf";
 import { Chips, Loading, Pct, Star } from "@/components/ui";
 import { fileName, useJson, useMarketData } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
@@ -61,13 +62,15 @@ function StockPage() {
         <Pct v={s.returns?.["1D"]} digits={2} />
         <span className="muted small">基準日 {md.asOf}・時価総額 {fmtCap(s.marketCap, cur)}{s.capClass ? `（${s.capClass}）` : ""}</span>
       </div>
-      {themes.length > 0 && (
+      {market === "us" && themes.length > 0 && (
         <div className="tags">
           {themes.map((g) => (
             <Link key={g.id} className="tag" href={withView("/theme/", market, { id: g.id })}>{g.name}</Link>
           ))}
         </div>
       )}
+
+      {market === "jp" && <RelatedThemeEtfs ticker={ticker} />}
 
       <AnalyzeButton market={market} ticker={ticker} hasAnalysis={!!a} onDone={reload} />
       {a ? <AiSummary a={a} md={md} close={s.close ?? null} /> : analysis.done && <NoAnalysis />}
