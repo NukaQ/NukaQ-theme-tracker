@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EtfLink, STATUS, StatusMark, Strength, useThemeEtfs } from "@/components/ThemeEtf";
 import { Chips, Loading, Pct } from "@/components/ui";
-import { quoteUrl, stockHref } from "@/lib/links";
+import { stockHref } from "@/lib/links";
 import { withView } from "@/lib/params";
 import type { EtfStatus, ThemeEtf, ThemeEtfData } from "@/lib/types";
 
@@ -41,8 +41,7 @@ function Table({ data }: { data: ThemeEtfData }) {
     () => new Set(query ? Object.keys(data.names).filter((x) => norm(codeOf(x)).includes(query) || norm(data.names[x]).includes(query)) : []),
     [data, query],
   );
-  const members = (t: ThemeEtf) => [...t.tickers, ...t.added];
-  const hasHit = (t: ThemeEtf) => members(t).some((x) => hits.has(x));
+  const hasHit = (t: ThemeEtf) => t.tickers.some((x) => hits.has(x));
 
   const sectors = ["all", ...new Set(data.themes.map((t) => t.path[0]))];
   const rows = data.themes.filter((t) =>
@@ -53,13 +52,11 @@ function Table({ data }: { data: ThemeEtfData }) {
 
   const maxStrength = Math.max(0.01, ...data.themes.map((t) => Math.abs(t.strength ?? 0)));
   const count = (s: EtfStatus) => data.themes.filter((t) => t.status === s).length;
-  const indexed = new Set(data.themes.flatMap((t) => t.tickers));
-  const added = new Set(data.themes.flatMap((t) => t.added).filter((x) => !indexed.has(x)));
 
   return (
     <>
       <div className="marketbar">
-        <b>前夜の米国{data.usAsOf && `: ${data.usAsOf} の引け`}</b>
+        <b>前夜の米国: {data.usAsOf} の引け</b>
         <span>SPY <Pct v={data.spy} digits={2} /></span>
         <span className="muted small">前夜の強さ＝ETFの前日比 − SPYの前日比（毎朝 06:40 ごろ更新）</span>
         {data.sample && <span className="badge warn">サンプルデータ</span>}
@@ -79,19 +76,17 @@ function Table({ data }: { data: ThemeEtfData }) {
         <span><StatusMark status="ok" /> {count("ok")}</span>
         <span><StatusMark status="check" /> {count("check")}（ETFは仮）</span>
         <span><StatusMark status="none" /> {count("none")}</span>
-        <span><span className="member">8035 銘柄</span> 指数・ランキングに入る（{indexed.size}）</span>
-        <span><span className="member added">＋6324 銘柄</span> 買い候補だけ（{added.size}。指数・ランキングには入らない）</span>
         <span className="grow-right muted">{rows.length} / {data.themes.length} テーマ</span>
       </div>
 
-      {query.length >= 2 && hits.size > 0 && <StockHits data={data} hits={[...hits]} indexed={indexed} added={added} />}
+      {query.length >= 2 && hits.size > 0 && <StockHits data={data} hits={[...hits]} />}
 
       <div className="table-wrap">
         <table className="te-table">
           <thead>
             <tr>
               <th>テーマ</th>
-              <th className="num te-wide">銘柄数<br />指数 ＋追加</th>
+              <th className="num te-wide">銘柄数</th>
               <th>米国ETF</th>
               <th className="num">前夜の強さ</th>
               <th className="num te-wide">過去の連動</th>
@@ -112,7 +107,6 @@ function Table({ data }: { data: ThemeEtfData }) {
       </div>
       <p className="muted small">
         「過去の連動」は、2021〜2026年のETFの前夜の強さと、日本のテーマの寄り付きの窓（前日終値から始値までの動き）の相関です。1に近いほど連動しています。
-        「買い候補」は銘柄を選ぶ仕組みの対象という意味で、売買を推奨するものではありません。
       </p>
     </>
   );
@@ -121,7 +115,6 @@ function Table({ data }: { data: ThemeEtfData }) {
 function Row({ t, data, hits, open, maxStrength, onToggle }: {
   t: ThemeEtf; data: ThemeEtfData; hits: Set<string>; open: boolean; maxStrength: number; onToggle: () => void;
 }) {
-  const counts = `${t.tickers.length} ＋${t.added.length}`;
   return (
     <>
       <tr>
@@ -131,12 +124,12 @@ function Row({ t, data, hits, open, maxStrength, onToggle }: {
             <span>
               <b>{t.name}</b>
               <span className="te-sub muted te-wide">{t.path.slice(0, 2).join(" › ")}</span>
-              <span className="te-sub te-narrow">{counts}銘柄・連動 {t.corr?.toFixed(2) ?? "—"}</span>
+              <span className="te-sub te-narrow">{t.tickers.length}銘柄・連動 {t.corr?.toFixed(2) ?? "—"}</span>
               <span className="te-sub te-narrow"><StatusMark status={t.status} /></span>
             </span>
           </button>
         </td>
-        <td className="num te-wide">{counts}</td>
+        <td className="num te-wide">{t.tickers.length}</td>
         <td><EtfLink t={t} /></td>
         <td className="num">
           <Strength v={t.strength} />
@@ -153,9 +146,8 @@ function Row({ t, data, hits, open, maxStrength, onToggle }: {
             {t.note && <p className="small">メモ: {t.note}</p>}
             <div className="members">
               {t.tickers.map((x) => <Member key={x} ticker={x} name={data.names[x]} hit={hits.has(x)} />)}
-              {t.added.map((x) => <Member key={x} ticker={x} name={data.names[x]} hit={hits.has(x)} added />)}
             </div>
-            {t.groupId && <Link className="link small" href={withView("/theme/", "jp", { id: t.groupId })}>テーマの成績を見る</Link>}
+            <Link className="link small" href={withView("/theme/", "jp", { id: t.id })}>テーマの成績を見る</Link>
           </td>
         </tr>
       )}
@@ -163,28 +155,20 @@ function Row({ t, data, hits, open, maxStrength, onToggle }: {
   );
 }
 
-/** 指数の銘柄はサイトの銘柄ページへ、買い候補だけの銘柄はページがないので Yahoo!ファイナンスへ。 */
-function Member({ ticker, name, hit, added }: { ticker: string; name: string; hit: boolean; added?: boolean }) {
-  const cls = `member${added ? " added" : ""}${hit ? " hit" : ""}`;
-  const label = `${added ? "＋" : ""}${codeOf(ticker)} ${name.normalize("NFKC")}`;
-  return added
-    ? <a className={cls} href={quoteUrl("jp", ticker)} target="_blank" rel="noreferrer">{label}</a>
-    : <Link className={cls} href={stockHref("jp", ticker)}>{label}</Link>;
+function Member({ ticker, name, hit }: { ticker: string; name: string; hit: boolean }) {
+  return <Link className={`member${hit ? " hit" : ""}`} href={stockHref("jp", ticker)}>{codeOf(ticker)} {name}</Link>;
 }
 
-function StockHits({ data, hits, indexed, added }: { data: ThemeEtfData; hits: string[]; indexed: Set<string>; added: Set<string> }) {
+function StockHits({ data, hits }: { data: ThemeEtfData; hits: string[] }) {
   return (
     <section className="panel section">
       <h2>銘柄から引く <span className="muted small">{hits.length > MAX_HITS ? `${hits.length}件中 ${MAX_HITS}件` : `${hits.length}件`}</span></h2>
       <div className="stock-hits">
         {hits.slice(0, MAX_HITS).map((x) => {
-          const themes = data.themes.filter((t) => t.tickers.includes(x) || t.added.includes(x));
+          const themes = data.themes.filter((t) => t.tickers.includes(x));
           return (
             <div key={x} className="stock-hit">
-              <div>
-                <b>{codeOf(x)}</b> {data.names[x].normalize("NFKC")}{" "}
-                <span className={`member${added.has(x) ? " added" : ""}`}>{added.has(x) ? "買い候補だけ" : indexed.has(x) ? "指数の銘柄" : "テーマなし"}</span>
-              </div>
+              <div><b>{codeOf(x)}</b> {data.names[x]}</div>
               {themes.map((t) => (
                 <div key={t.id} className="small">
                   <span className="muted">関連テーマ</span> {t.name} <span className="muted">→</span> <b>{t.etf ?? "なし"}</b>{" "}

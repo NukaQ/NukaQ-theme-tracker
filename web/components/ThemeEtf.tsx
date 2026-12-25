@@ -32,7 +32,7 @@ export function EtfLink({ t }: { t: ThemeEtf }) {
 /** 銘柄ページの「関連テーマ・米国ETF」。日本株で、テーマに入っている銘柄だけに出す。 */
 export function RelatedThemeEtfs({ ticker }: { ticker: string }) {
   const { data } = useThemeEtfs();
-  const themes = data?.themes.filter((t) => t.tickers.includes(ticker) || t.added.includes(ticker)) ?? [];
+  const themes = data?.themes.filter((t) => t.tickers.includes(ticker)) ?? [];
   if (!data || themes.length === 0) return null;
   return (
     <section className="panel section">
@@ -40,9 +40,7 @@ export function RelatedThemeEtfs({ ticker }: { ticker: string }) {
       <ul className="related-etfs">
         {themes.map((t) => (
           <li key={t.id}>
-            {t.groupId
-              ? <Link className="tag" href={withView("/theme/", "jp", { id: t.groupId })}>{t.name}</Link>
-              : <span className="tag">{t.name}</span>}
+            <Link className="tag" href={withView("/theme/", "jp", { id: t.id })}>{t.name}</Link>
             <span className="muted" aria-hidden>→</span>
             <EtfLink t={t} />
             {t.etf && <span className="small">前夜の強さ <Strength v={t.strength} /></span>}
@@ -51,7 +49,7 @@ export function RelatedThemeEtfs({ ticker }: { ticker: string }) {
         ))}
       </ul>
       <p className="muted small">
-        前夜の強さは、ETFの前日比からSPY（S&amp;P500）の前日比を引いた値です{data.usAsOf && `（米国 ${data.usAsOf} の引け）`}。
+        前夜の強さは、ETFの前日比からSPY（S&amp;P500）の前日比を引いた値です（米国 {data.usAsOf} の引け）。
         <Link className="link" href={withView("/theme-etf/", "jp")}>すべてのテーマを見る</Link>
       </p>
     </section>

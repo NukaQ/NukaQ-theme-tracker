@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-import yggdrasill
+import theme_etf
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
@@ -344,7 +344,7 @@ def compute_theme_etfs(close: pd.DataFrame, bench: str) -> dict:
         s = close[sym].dropna()
         return pct(s.iloc[-1], s.iloc[-2]) if len(s) > 1 and s.index[-1] == day else None
 
-    returns = {sym: one_day(sym) for sym in yggdrasill.theme_etfs()}
+    returns = {sym: one_day(sym) for sym in theme_etf.symbols()}
     missing = [sym for sym, r in returns.items() if r is None]
     if missing:
         print(f"  ! 前日比が出せなかったETF: {', '.join(missing)}", file=sys.stderr)
@@ -541,7 +541,7 @@ def run(market: str, sample: bool) -> None:
     cfg = load_config(market)
     groups, names, universe = all_names(cfg)
     tickers = unique(list(names.keys()) + list(cfg["benchmarks"].keys()) + etf_symbols(cfg)
-                     + (yggdrasill.theme_etfs() if market == "us" else []))
+                     + (theme_etf.symbols() if market == "us" else []))
     themed = {t for g in groups for t in g["tickers"]}
     print(f"[{market}] {len(names)} 銘柄（指数 {len(universe)}・テーマに所属 {len(themed)}）"
           f" / {sum(g['level'] == 'theme' for g in groups)} テーマ")
