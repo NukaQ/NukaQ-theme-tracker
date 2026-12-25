@@ -7,7 +7,7 @@ import { Chips, HeatCell, Loading, MarketBar, PeriodChips, Star } from "@/compon
 import { useMarketData } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useViewParams, withView } from "@/lib/params";
-import { LEVELS, MARKETS, PERIODS, type Group, type Period } from "@/lib/types";
+import { VIEW_LEVELS, MARKETS, PERIODS, type Group, type Period } from "@/lib/types";
 
 export default function Page() {
   return (
@@ -43,7 +43,7 @@ function Ranking() {
     <>
       <div className="toolbar">
         <Chips label="市場" className="market" value={market} options={MARKETS} onChange={(m) => set({ m })} />
-        <Chips label="階層" value={level} options={LEVELS} onChange={(lv) => set({ lv })} />
+        <Chips label="階層" value={level} options={VIEW_LEVELS} onChange={(lv) => set({ lv })} />
         <PeriodChips value={period} onChange={(p) => { setAsc(false); set({ p }); }} />
       </div>
 
@@ -56,7 +56,7 @@ function Ranking() {
                 <tr>
                   <th className="rank">#</th>
                   <th></th>
-                  <th>{LEVELS.find((l) => l.id === level)?.label}</th>
+                  <th>{VIEW_LEVELS.find((l) => l.id === level)?.label}</th>
                   {PERIODS.map((p) => (
                     <th key={p} className={`num sortable${p === period ? " sorted" : ""}`} onClick={() => sortBy(p)}
                       title="クリックで並べ替え">
